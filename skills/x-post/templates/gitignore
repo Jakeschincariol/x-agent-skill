@@ -1,0 +1,7 @@
+# Credentials: one file per account, never committed.
+*.env
+*.cookie.header
+
+.DS_Store
+__pycache__/
+*.pyc

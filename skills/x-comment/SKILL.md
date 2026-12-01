@@ -15,6 +15,16 @@ a post with 300,000 views is seen by more people than most of your own posts,
 and the people reading it already care about the topic. A bad one is seen by
 the same people, which is the problem.
 
+## Account and voice
+
+Run `python3 ../x-post/account.py paths --account <name>` first, where `<name>`
+is the account the request names ("as acme": `--account acme`), and follow
+what it prints: the files to read, in order. There is no default account: if
+the request names none, ask the user. "In my founder voice" adds `--tone
+founder`. Pass the same `--account` to every other `account.py` call.
+If `../x-post/account.py` is not there (this skill was copied on its own),
+ask the user which voice file to read, and publish nothing.
+
 ## Input
 
 The user pastes the post (and the author's handle and what they do, if they
@@ -90,9 +100,9 @@ what people reply to.
 ## Batch mode
 
 For an engagement round, ask for 5 to 15 posts pasted in one message and
-return one reply each, in one block. Keep a running note in
-`~/.claude/x/log.md` of who the user replied to this week. Replying to the
-same three people every day is visible, and it looks like what it is.
+return one reply each, in one block. Keep a running note in the account's
+`<name>-log.md` of who the user replied to this week. Replying to the same
+three people every day is visible, and it looks like what it is.
 
 ## Never
 

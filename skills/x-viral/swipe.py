@@ -25,7 +25,7 @@ Input is the TSV pull.py writes, with the numbers filled in by you:
 
 Usage
   python3 swipe.py swipe.tsv
-  python3 swipe.py swipe.tsv --out ~/.claude/x/swipe.md
+  python3 swipe.py swipe.tsv --out swipe.md
   python3 swipe.py swipe.tsv --min-posts 4 --json
 """
 
@@ -236,6 +236,8 @@ def main():
     ap.add_argument("--out", help="also write the swipe file as markdown here")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
+    if args.out is not None and not args.out.strip():
+        ap.error("--out is empty: give the file to write the swipe file to")
 
     rows = read_rows(args.input)
     if not rows:

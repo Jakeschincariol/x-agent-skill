@@ -1,7 +1,8 @@
 # The X agent skill
 
-Eleven Claude skills that run an X account. Free, MIT, no signup, no API key,
-nothing to connect.
+Eleven agent skills that run your X accounts, one or several, in Claude Code,
+Codex or maki. Free, MIT, no signup, no API key, nothing to connect unless you
+want them to publish.
 
 They write your posts, comment on other people's threads, handle your replies,
 fix your profile and plan your week. And one of them is the virality skill: it
@@ -9,13 +10,15 @@ finds the posts that are actually outperforming in your niche, breaks each one
 down into hook, structure and format, and recreates the winners in your voice,
 for your audience.
 
-Under the skills are nine tools that actually run. One counts a post the way X
+Under the skills are ten tools that actually run. One keeps each account's
+voice, files and login apart. One counts a post the way X
 counts it (links are 23, emoji are 2). One scores your first line before you
 post it. One cuts a draft into a thread that fits. One reads X's own published
 ranking code and tells you what it rewards this week. One reads your analytics
 export and tells you what worked, with the sample size on every claim.
 
-**Nothing is posted until you approve it.** These skills write. You post.
+**Nothing is posted until you approve it.** These skills write. You post, or,
+once an account has a login, they post it after your explicit yes.
 
 ## Install
 
@@ -27,29 +30,186 @@ https://github.com/Jakeschincariol/x-agent-skill
 Install this skill, then confirm /x-post works.
 ```
 
-Or do it yourself, in Claude Code:
+Or do it yourself, for Claude Code, Codex and maki at once:
 
 ```bash
 git clone https://github.com/Jakeschincariol/x-agent-skill.git
-cp -r x-agent-skill/skills/x-* ~/.claude/skills/
+cd x-agent-skill && ./install.sh
 ```
 
-Or as a plugin:
+`install.sh` links every skill into each agent it finds (`~/.claude/skills`,
+`~/.codex/skills`, `~/.config/maki/skills`), so a `git pull` updates them all.
+Then it sets up the accounts folder: `shared.md`, `.gitignore`, `.env.example`,
+and a git repo. It is safe to re-run, and it never overwrites a skill folder it
+did not create (`--force` moves one aside). `--agents claude,codex` picks the
+agents, `--skills-dir DIR` adds any other, `--dry-run` shows what it would do,
+and `--uninstall` removes its links and keeps your accounts.
+
+Or as a Claude Code plugin:
 
 ```
 /plugin marketplace add Jakeschincariol/x-agent-skill
 /plugin install x-agent
 ```
 
-Project-local instead of global: copy the same folders into your repo's
-`.claude/skills/`. No Claude Code at all? Paste any single `SKILL.md` at the
-top of a chat and it runs as a mode. You lose the Python tools, which is most
-of the point of `/x-post`, `/x-viral` and `/x-human`, but the rest works.
+Project-local instead of global: `./install.sh --skills-dir <repo>/.claude/skills --no-home`.
+No agent at all? Paste any single `SKILL.md` at the top of a chat and it runs as
+a mode. You lose the Python tools, which is most of the point of `/x-post`,
+`/x-viral` and `/x-human`, but the rest works.
 
-Then spend ten minutes on [`templates/voice.md`](templates/voice.md). Copy it
-to `~/.claude/x/voice.md` and fill it in, or paste five of your own posts into
-Claude and say "write my voice.md from these". Every skill reads that file.
-Skip it and everything comes out sounding like everyone else on the timeline.
+Then create one account per X handle, each with a short name to name it by:
+
+```bash
+python3 skills/x-post/account.py init acme --short ac --context ~/docs/acme-brand-guide.md
+python3 skills/x-post/account.py init jane --short jd
+python3 skills/x-post/account.py list
+python3 skills/x-post/account.py paths --account ac   # what to read, in order, and where the login lives
+```
+
+The accounts folder is `~/x-agents` unless you choose another. To choose, pass
+`--home` once, to `install.sh` or to `account.py init`
+(`./install.sh --home ~/x-agents-env`); it is saved to
+`${XDG_CONFIG_HOME:-~/.config}/x-agent/config`. `$X_AGENT_HOME` overrides it
+for a session. Moving
+away from a folder that already holds accounts needs `account.py init --home DIR
+--force`, so they are never hidden by accident.
+
+There is no default account. Every request names one ("post this as jd"),
+and every `account.py` command that acts as an account takes it as
+`--account`: a request that names none stops and asks, so nothing is written
+or posted as the wrong account. `--tone` or `$X_AGENT_TONE` ("in my founder
+voice") puts a tone on top for one run.
+
+```
+~/x-agents/                  git repo, flat
+  .gitignore                 *.env, *.cookie.header
+  .env.example               the shape of a login file, tracked
+  shared.md                  TRACKED: the layer every account reads first
+  acme-voice.md              TRACKED: tone, Boundaries, context links
+  acme-aboutme.md            TRACKED: true anecdotes and numbers
+  acme.env                   UNTRACKED, chmod 600: the X login and its @handle
+  acme-plan.md -log.md -swipe.md
+  acme-swipe.tsv             the sheet /x-viral pulls and ranks
+  jane-voice.md  jane-aboutme.md  jane.env  jane-plan.md ...
+  founder-tone.md            a tone any account can put on with --tone
+```
+
+No subfolder: every file carries its name as a prefix and its role as a suffix,
+so `ls` groups an account's files, `*.env` is every credential, `*-voice.md`
+every account and `*-tone.md` every tone. `shared.md` is the one file every
+account reads.
+
+### Layers
+
+Every skill reads the same stack, in this order, through `account.py paths`:
+
+| layer | files | holds |
+| --- | --- | --- |
+| shared | `shared.md` + its `context:` links | what is true for every account: house style, rule files you link once |
+| account | `<name>-voice.md`, `<name>-aboutme.md` + its `context:` links | who it is, how it sounds, its Boundaries, its true stories |
+| tone | `<tone>-tone.md` + its `context:` links | a register for one run: "in my founder voice" |
+
+Each layer refines the ones above it. Boundaries and rules add up: nothing
+later loosens them, and a tone changes the register only. `context:` takes
+any number of paths, absolute or relative to the workdir, so a style guide or a
+strategy that lives elsewhere is linked rather than copied. A file linked by
+two layers is read once.
+
+The aboutme is per account on purpose. The shared layer reaches every account,
+anonymous ones included, so nothing about a person goes there. Never link one
+account's aboutme from another account's `context:`. The skills take anecdotes
+and numbers only from an aboutme and never invent one.
+
+### Two files per account, one git boundary
+
+The `-voice.md` and `-aboutme.md` files are committed. The `.env` file, which
+holds the login and the account's @handle, never is. `account.py` stops with
+exit 2 on a credential in any committed layer file, and never prints the values
+of the `.env` (`account.py env` shows key names only). It also stops when an
+account's `.env` holds an unknown key, or no complete login. There is no shared fallback file: an account
+without its own `<name>.env` has no login, so it can never borrow another's.
+
+Then spend ten minutes on `shared.md` and each `<name>-voice.md` (the
+templates are in [`skills/x-post/templates/`](skills/x-post/templates/)). Fill
+them in, or paste five of the account's own posts and say "write the acme voice
+from these". Skip it and everything comes out sounding like everyone else on the
+timeline.
+
+### Publishing (optional)
+
+Without a login, `/x-post` stops at a copy-ready block. To let it publish
+after your explicit "yes", copy `.env.example` to `<name>.env` in the accounts
+folder, `chmod 600` it, and fill it in. Never commit it. Comments go on their
+own lines:
+
+```
+# the @handle this login must be
+TWITTER_HANDLE=@acme
+# the raw Cookie header of a logged-in x.com request
+TWITTER_COOKIE="auth_token=...; ct0=...; twid=..."
+```
+
+The handle sits next to the login and is pinned by you. Leave `TWITTER_HANDLE`
+out the first time: `account.py verify` prints who the login is and stops.
+Check it is this account, then add the line. It is never copied from the login
+silently, or the check would compare the login with itself.
+
+The voice file's `poster:` and `cli:` decide how the post goes out:
+
+- `twitter-cli` uses [twitter-cli](https://github.com/jackwener/twitter-cli).
+  `account.py verify` checks that the login is the pinned `TWITTER_HANDLE`
+  before anything is posted.
+- `browser` gives the same cookie header, through `account.py cookie`, to
+  the agent's browser tool.
+- `auto` (the default) picks whichever is available.
+
+Whatever `poster:` says, nothing is published unless `<name>.env` holds a
+complete login: `account.py paths` reports `poster none` until it does.
+
+Account names here are not twitter-cli account names. twitter-cli (0.8.5)
+has no named accounts: each run uses the `TWITTER_AUTH_TOKEN` + `TWITTER_CT0`
+it finds in its environment, so each account's `<name>.env` is what ties a
+skill account to an X login. It takes `TWITTER_COOKIE` or that pair,
+`TWITTER_HANDLE`, and optionally `TWITTER_PROXY`. Nothing else:
+
+```
+# the raw Cookie header of a logged-in x.com request
+TWITTER_COOKIE="auth_token=...; ct0=..."
+# or, instead, the pair
+TWITTER_AUTH_TOKEN=...
+TWITTER_CT0=...
+# optional: a proxy for this account only
+TWITTER_PROXY=socks5://127.0.0.1:1080
+```
+
+Browser-profile logins (`TWITTER_BROWSER`, `TWITTER_CHROME_PROFILE`) are
+refused. When a profile holds no valid x.com cookies, twitter-cli moves on to
+other profiles and browsers, and it can post as whichever account it finds.
+
+When stored cookies are rejected (expired, logged out), twitter-cli quietly
+falls back to the cookies of any browser it finds in your home folder, which
+would post as whoever is logged in there. So `account.py verify` and `exec`
+run it with only this account's `TWITTER_*` variables (any set in your shell
+are dropped, `TWITTER_PROXY` included: put it in `<name>.env`) and with `HOME`
+set to the account's own empty folder,
+`${XDG_STATE_HOME:-~/.local/state}/x-agent/<name>/`. There is no browser
+there, so a rejected login fails instead of switching accounts. `account.py`
+stops if a cookie store or a symlink ever appears in it. twitter-cli's caches
+land there too, one set per account.
+
+### Coming from 1.x
+
+Your files used to live in `~/.claude/x/`. Move them:
+
+```bash
+python3 skills/x-post/account.py init <name> --short <s>
+H=$(python3 skills/x-post/account.py path home)
+for f in log plan swipe; do mv -n ~/.claude/x/$f.md "$H/<name>-$f.md" 2>/dev/null; done
+```
+
+Then paste the body of `~/.claude/x/voice.md` into `$H/<name>-voice.md`,
+below its frontmatter. That file is the account's voice; a `<tone>-tone.md` only
+holds a tone layered on top.
 
 ## The eleven
 
@@ -67,20 +227,24 @@ Skip it and everything comes out sounding like everyone else on the timeline.
 | `/x-dm` | DM Handler | The first message, two follow-ups, and triage for your inbox and message requests. |
 | `/x-audit` | Account Audit | Reads your analytics export. Ranks by engagement, replies and shares per impression, not by impressions. |
 
-## The nine tools
+## The ten tools
 
 Every one runs on a clean Python 3 with no dependencies. Seven never touch the
 network. `pull.py` calls X's documented oEmbed API and `weights.py` reads a
-public GitHub file; neither needs an account or a key.
+public GitHub file; neither needs an account or a key. `account.py` sends
+nothing itself: its `verify` and `exec` run twitter-cli, which reaches x.com
+as the account, and only when you publish.
 
 ```bash
+python3 skills/x-post/account.py paths --account ac      # which voice, which files, where the login lives
 python3 skills/x-post/count.py post.txt                   # X's weighted count + six lints
 python3 skills/x-post/hookscore.py hooks.txt              # score and rank first lines, name the formula
 python3 skills/x-thread/thread.py draft.txt --number      # cut a draft into a thread that fits
 python3 skills/x-human/humanize.py draft.txt --report     # strip the fingerprint
 python3 skills/x-human/detect.py before.txt after.txt     # five-check panel, before and after
-python3 skills/x-viral/pull.py urls.txt > swipe.tsv       # post URLs you picked -> text, format, date
-python3 skills/x-viral/swipe.py swipe.tsv                 # outliers, broken down, as a swipe file
+sheet=$(python3 skills/x-post/account.py path sheet --account ac)
+python3 skills/x-viral/pull.py urls.txt > "$sheet"        # post URLs you picked -> text, format, date
+python3 skills/x-viral/swipe.py "$sheet"                  # outliers, broken down, as a swipe file
 python3 skills/x-audit/audit.py analytics.csv             # what worked, with n on every claim
 python3 skills/x-plan/weights.py                          # what X's ranker rewards, live from X's code
 ```
@@ -155,9 +319,10 @@ niche is The Hottest New and Field Report" instead of "posts that did well".
 ### The virality engine
 
 ```bash
-python3 skills/x-viral/pull.py urls.txt > swipe.tsv
+sheet=$(python3 skills/x-post/account.py path sheet --account ac)
+python3 skills/x-viral/pull.py urls.txt > "$sheet"
 # fill in the views column from the posts, they are public on every post
-python3 skills/x-viral/swipe.py swipe.tsv --out ~/.claude/x/swipe.md
+out=$(python3 skills/x-post/account.py path swipe --account ac) && python3 skills/x-viral/swipe.py "$sheet" --out "$out"
 ```
 
 Raw numbers are not evidence. An account with 900,000 followers doing 400,000
@@ -282,9 +447,12 @@ your name. If a draft needs a number you have not given, it comes back with
 ## Files
 
 ```
+install.sh                       links the skills into each agent, sets up the accounts folder
 skills/x-post/hooks.json         21 hook formulas: template, example, use, trap, match regex
 skills/x-post/hookscore.py       five-property hook panel + formula classifier
 skills/x-post/count.py           X's weighted character count + six lints
+skills/x-post/account.py         accounts, layers, paths, safe publishing
+skills/x-post/templates/         shared, voice, aboutme, gitignore, env.example: used by init
 skills/x-thread/thread.py        draft -> thread that fits, five thread lints
 skills/x-viral/pull.py           post URLs -> swipe sheet, via X's oEmbed API
 skills/x-viral/swipe.py          outlier ranking + hook / structure / format breakdown
@@ -294,11 +462,13 @@ skills/x-human/slop.json         176 terms, 18 invisible classes, 18 structural 
 skills/x-human/humanize.py       the three cleaning passes
 skills/x-human/detect.py         the five-check panel
 skills/x-profile/rubric.json     the 100-point profile score
-templates/voice.md               your voice profile. Fill this in first.
 ```
 
-Your own files live in `~/.claude/x/`: `voice.md`, `plan.md`, `log.md` and
-`swipe.md`. The skills read each other's.
+Your own files live in your workdir, flat: `shared.md` for every
+account; per account `<name>-voice.md`, `<name>-aboutme.md`, the untracked
+`<name>.env`, and `<name>-plan.md`, `<name>-log.md`, `<name>-swipe.md`; and
+`<tone>-tone.md` files for tones. The skills read each other's, always for the active
+account.
 
 ## Credit
 

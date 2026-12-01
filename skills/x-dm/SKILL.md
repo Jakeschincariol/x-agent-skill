@@ -15,6 +15,16 @@ cold DMs every day, and most of them land in message requests, unread. The
 ones that get opened come from a name the reader already recognises, because
 it has been in their replies.
 
+## Account and voice
+
+Run `python3 ../x-post/account.py paths --account <name>` first, where `<name>`
+is the account the request names ("as acme": `--account acme`), and follow
+what it prints: the files to read, in order. There is no default account: if
+the request names none, ask the user. "In my founder voice" adds `--tone
+founder`. Pass the same `--account` to every other `account.py` call.
+If `../x-post/account.py` is not there (this skill was copied on its own),
+ask the user which voice file to read, and publish nothing.
+
 ## Before writing, get the specifics
 
 Ask, in one batched question:

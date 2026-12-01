@@ -20,9 +20,21 @@ Formats on X last a season.
 Two tools live in this folder and both run:
 
 ```bash
-python3 pull.py urls.txt > swipe.tsv                      # URLs you picked -> exact text, format, date
-python3 swipe.py swipe.tsv --out ~/.claude/x/swipe.md     # rank, break down, write the swipe file
+sheet=$(python3 ../x-post/account.py path sheet --account <name>)  # the account's sheet
+out=$(python3 ../x-post/account.py path swipe --account <name>)    # the account's swipe file
+python3 pull.py <url> <url> ... > "$sheet"                         # URLs you picked -> exact text, format, date
+python3 swipe.py "$sheet" --out "$out"                             # rank, write the swipe file
 ```
+
+## Account and voice
+
+Run `python3 ../x-post/account.py paths --account <name>` first, where `<name>`
+is the account the request names ("as acme": `--account acme`), and follow
+what it prints: the files to read, in order. There is no default account: if
+the request names none, ask the user. "In my founder voice" adds `--tone
+founder`. Pass the same `--account` to every other `account.py` call.
+If `../x-post/account.py` is not there (this skill was copied on its own),
+ask the user which voice file to read, and publish nothing.
 
 ## The one idea that makes this worth doing
 
@@ -72,7 +84,8 @@ Rules that are not negotiable:
 ## Step 3: fill the sheet
 
 ```bash
-python3 pull.py urls.txt > swipe.tsv
+sheet=$(python3 ../x-post/account.py path sheet --account <name>)
+python3 pull.py <url> <url> ... > "$sheet"
 ```
 
 `pull.py` calls X's documented oEmbed API, the one that exists so websites
@@ -85,7 +98,9 @@ replies, reposts if you have them) from what is on screen.
 ## Step 4: rank and break down
 
 ```bash
-python3 swipe.py swipe.tsv --out ~/.claude/x/swipe.md
+sheet=$(python3 ../x-post/account.py path sheet --account <name>)
+out=$(python3 ../x-post/account.py path swipe --account <name>)
+python3 swipe.py "$sheet" --out "$out"
 ```
 
 For every post it computes the outlier multiple over that account's own
@@ -120,7 +135,7 @@ research and horoscopes.
 ## Step 6: recreate them for the user
 
 For the top three, write **the user's version**: their own story, their own
-number, their audience, in the shape that is working. Read `voice.md` first.
+number, their audience, in the shape that is working. Read the voice file first.
 Each one:
 
 ```
@@ -138,7 +153,7 @@ up tomorrow.
 ## Output
 
 The ranked list, the three findings, the unclassified hooks, and three
-recreated posts. The swipe file goes to `~/.claude/x/swipe.md`, where
+recreated posts. The swipe file goes to the account's `<name>-swipe.md`, where
 `/x-post` and `/x-plan` read it, so after this runs once the rest of the pack
 is working from the user's niche instead of from defaults.
 
