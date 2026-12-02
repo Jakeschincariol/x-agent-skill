@@ -19,6 +19,16 @@ in it keeps getting served. A post the author abandoned does not.
 But the value is not equal across replies, so this skill sorts before it
 writes.
 
+## Account and voice
+
+Run `python3 ../x-post/account.py paths --account <name>` first, where `<name>`
+is the account the request names ("as acme": `--account acme`), and follow
+what it prints: the files to read, in order. There is no default account: if
+the request names none, ask the user. "In my founder voice" adds `--tone
+founder`. Pass the same `--account` to every other `account.py` call.
+If `../x-post/account.py` is not there (this skill was copied on its own),
+ask the user which voice file to read, and publish nothing.
+
 ## Input
 
 The user pastes the replies, ideally with handles. Screenshots are fine. Do

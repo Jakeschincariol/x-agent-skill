@@ -15,6 +15,16 @@ they liked, give it about four seconds, and either follow or leave. Those four
 seconds are the bio's first line, the pinned post, and the last two things you
 posted. Everything here is in service of that visit.
 
+## Account and voice
+
+Run `python3 ../x-post/account.py paths --account <name>` first, where `<name>`
+is the account the request names ("as acme": `--account acme`), and follow
+what it prints: the files to read, in order. There is no default account: if
+the request names none, ask the user. "In my founder voice" adds `--tone
+founder`. Pass the same `--account` to every other `account.py` call.
+If `../x-post/account.py` is not there (this skill was copied on its own),
+ask the user which voice file to read, and publish nothing.
+
 ## Input
 
 Ask the user to paste: display name, username, bio, website, what is pinned

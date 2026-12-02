@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "x-agent",
-      "description": "Eleven Claude skills that run an X account, including a virality engine, a hook scorer, X's weighted character counter, a thread builder and a humanizer.",
+      "description": "Eleven agent skills that run your X accounts, one or several, including a virality engine, a hook scorer, X's weighted character counter, a thread builder and a humanizer.",
       "source": "./",
       "category": "productivity",
       "homepage": "https://github.com/Jakeschincariol/x-agent-skill"

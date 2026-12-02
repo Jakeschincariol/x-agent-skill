@@ -26,6 +26,16 @@ Posts break at your own `---` lines first, then at paragraphs, then at
 sentences. A sentence longer than a whole post is the only thing that gets
 split between words, and it is flagged when it happens.
 
+## Account and voice
+
+Run `python3 ../x-post/account.py paths --account <name>` first, where `<name>`
+is the account the request names ("as acme": `--account acme`), and follow
+what it prints: the files to read, in order. There is no default account: if
+the request names none, ask the user. "In my founder voice" adds `--tone
+founder`. Pass the same `--account` to every other `account.py` call.
+If `../x-post/account.py` is not there (this skill was copied on its own),
+ask the user which voice file to read, and publish nothing.
+
 ## Thread, long post, or single post
 
 Decide this before writing anything, and say which one and why:
@@ -86,5 +96,5 @@ Reply "yes" to log it, or tell me which post to change.
 ```
 
 Nothing is posted by this skill. The user posts post 1, then replies to it
-with post 2, and so on, or pastes them into X's composer with the + button.
-On "yes", log post 1 to `~/.claude/x/log.md` with the formula.
+with post 2, and so on, or pastes them into X's composer with the + button. On
+"yes", log post 1 to the account's `<name>-log.md` with the formula.

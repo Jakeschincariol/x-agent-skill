@@ -18,13 +18,23 @@ One tool lives in this folder:
 python3 weights.py          # what X's ranker rewards and punishes, live from X's own code
 ```
 
+## Account and voice
+
+Run `python3 ../x-post/account.py paths --account <name>` first, where `<name>`
+is the account the request names ("as acme": `--account acme`), and follow
+what it prints: the files to read, in order. There is no default account: if
+the request names none, ask the user. "In my founder voice" adds `--tone
+founder`. Pass the same `--account` to every other `account.py` call.
+If `../x-post/account.py` is not there (this skill was copied on its own),
+ask the user which voice file to read, and publish nothing.
+
 ## Input
 
-Read these if they exist: `~/.claude/x/voice.md`, `log.md` (what was posted,
-with which formula), `swipe.md` (what is working in the niche, from
-`/x-viral`) and the last `/x-audit` result. The plan should not repeat a theme
-from the last fortnight, and it should lean on what the user's own evidence
-says works.
+Read these if they exist: the account's voice file, `<name>-log.md` (what was
+posted, with which formula), `<name>-swipe.md` (what is working in the niche,
+from `/x-viral`) and the last `/x-audit` result. The plan should not repeat a
+theme from the last fortnight, and it should lean on what the user's own
+evidence says works.
 
 If they do not exist, ask four things and write them down:
 
@@ -117,5 +127,6 @@ ENGAGE  (5 reach / 3 peers / 2 buyers)
 Say "write Tuesday" and I will draft it.
 ```
 
-Write the plan to `~/.claude/x/plan.md` so the other skills can read it.
-Nothing is scheduled or posted anywhere. This is a plan, and the user runs it.
+Write the plan to the account's `<name>-plan.md` so the other skills can read
+it. Give posting times in the `timezone` from the voice file. Nothing is
+scheduled or posted anywhere. This is a plan, and the user runs it.

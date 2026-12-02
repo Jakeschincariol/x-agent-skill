@@ -21,6 +21,16 @@ One tool lives in this folder and it runs:
 python3 audit.py account_analytics_content.csv
 ```
 
+## Account and voice
+
+Run `python3 ../x-post/account.py paths --account <name>` first, where `<name>`
+is the account the request names ("as acme": `--account acme`), and follow
+what it prints: the files to read, in order. There is no default account: if
+the request names none, ask the user. "In my founder voice" adds `--tone
+founder`. Pass the same `--account` to every other `account.py` call.
+If `../x-post/account.py` is not there (this skill was copied on its own),
+ask the user which voice file to read, and publish nothing.
+
 ## Input
 
 In order of preference:
@@ -35,8 +45,8 @@ In order of preference:
    user can see. Twenty rows is enough for a first pass.
 3. **Screenshots** of the posts with their numbers. Transcribe into a CSV.
 
-Also read `~/.claude/x/log.md` if it exists: it records which hook formula
-each post used.
+Also read the account's `<name>-log.md` if it exists: it records which hook
+formula each post used.
 
 ## What it measures, and why not impressions
 
